@@ -1,0 +1,552 @@
+#!/bin/bash
+#
+# Check any Mac before paying for it: MacBook, iMac, Mac mini, new or used.
+#
+#   curl -fsSL https://alimektor.github.io/macbook-check | bash
+#
+# Only the automatic checks, without questions:
+#
+#   curl -fsSL https://alimektor.github.io/macbook-check | bash -s -- --auto
+#
+# Compare with the order (every variable is optional):
+#
+#   curl -fsSL https://alimektor.github.io/macbook-check |
+#     PART=MHFC4 CHIP="A18 Pro" CPU=6 GPU=5 RAM=8 SSD=512 MAX_CYCLES=10 bash
+#
+# Serial numbers of the parts and a deeper MDM check:
+#
+#   curl -fsSL https://alimektor.github.io/macbook-serial | bash
+#
+# It changes no settings, installs nothing, and sends no data anywhere.
+# It works with the stock macOS tools only (bash 3.2, no Xcode tools).
+
+set -u
+
+# The order. Without a value the script only shows what it found.
+PART="${PART-}"
+CHIP="${CHIP-}"
+CPU="${CPU-}"
+GPU="${GPU-}"
+RAM="${RAM-}"
+SSD="${SSD-}"
+MAX_CYCLES="${MAX_CYCLES-}"
+MIN_CAPACITY="${MIN_CAPACITY-}"
+
+AUTO=0
+LAPTOP=0
+TMP=""
+PASSED=0
+FAILED=""
+WARNED=""
+SKIPPED=""
+
+if [ -t 1 ]; then
+  RED=$'\033[31m' GREEN=$'\033[32m' YELLOW=$'\033[33m' BOLD=$'\033[1m' RESET=$'\033[0m'
+else
+  RED="" GREEN="" YELLOW="" BOLD="" RESET=""
+fi
+
+section() { printf '\n%s== %s ==%s\n' "$BOLD" "$1" "$RESET"; }
+info() { printf '  %s\n' "$1"; }
+pass() {
+  printf '  %s[ OK ]%s %s\n' "$GREEN" "$RESET" "$1"
+  PASSED=$((PASSED + 1))
+}
+fail() {
+  printf '  %s[FAIL]%s %s\n' "$RED" "$RESET" "$1"
+  FAILED="${FAILED}  - $1"$'\n'
+}
+warn() {
+  printf '  %s[WARN]%s %s\n' "$YELLOW" "$RESET" "$1"
+  WARNED="${WARNED}  - $1"$'\n'
+}
+
+# Questions are read from the terminal: with "curl | bash" stdin is the script.
+ask() {
+  local answer
+  while :; do
+    printf '  [ ?? ] %s [y/n/s=skip] ' "$1"
+    if ! read -r answer <&3; then
+      printf '\n'
+      warn "Not checked: $1"
+      return
+    fi
+    case "$answer" in
+      y | Y | д | Д) pass "$1"; return ;;
+      n | N | н | Н) fail "$1"; return ;;
+      s | S) warn "Not checked: $1"; return ;;
+    esac
+  done
+}
+
+# A question that is not a check: only "y" means yes.
+confirm() {
+  local answer
+  printf '  %s [y/N] ' "$1"
+  read -r answer <&3 || return 1
+  case "$answer" in y | Y | д | Д) return 0 ;; *) return 1 ;; esac
+}
+
+pause() {
+  local _
+  printf '  %s Press Enter... ' "$1"
+  read -r _ <&3 || true
+}
+
+# A check that this mode does not run: not a sign of a problem.
+skip() {
+  printf '  [SKIP] %s\n' "$1"
+  SKIPPED="${SKIPPED}  - $1"$'\n'
+}
+
+# Apps and the clipboard belong to the user, also when the script runs with sudo.
+as_user() {
+  if [ "$(id -u)" = 0 ] && [ -n "${SUDO_USER-}" ]; then
+    sudo -u "$SUDO_USER" "$@"
+  else
+    "$@"
+  fi
+}
+
+# json_find <document> <key>: the first scalar with this key at any depth.
+json_find() {
+  printf '%s\n' "$1" |
+    sed -n -E "s/^.*\"$2\" : \"?([^\",]*)\"?,?\$/\1/p" | head -n 1
+}
+
+# plist_find <document> <key>: the value on the line after the key.
+plist_find() {
+  printf '%s\n' "$1" | grep -A 1 "<key>$2</key>" |
+    sed -n -E 's/^.*<(string|integer)>(.*)<.*$/\2/p' | head -n 1
+}
+
+compare() { # <name> <expected> <actual>
+  if [ -z "$3" ]; then
+    warn "$1: could not read it, check by hand"
+  elif [ -z "$2" ]; then
+    info "$1: $3"
+  elif [ "$2" = "$3" ]; then
+    pass "$1: $3"
+  else
+    fail "$1: $3, expected $2"
+  fi
+}
+
+check_model() {
+  section "Model and configuration"
+  local hw gpu part chip cores bytes plist disk size smart _
+  hw=$(system_profiler -json SPHardwareDataType 2>/dev/null)
+  gpu=$(system_profiler -json SPDisplaysDataType 2>/dev/null)
+
+  SERIAL=$(json_find "$hw" serial_number)
+  LOCK=$(json_find "$hw" activation_lock_status)
+  part=$(json_find "$hw" model_number)
+  chip=$(sysctl -n machdep.cpu.brand_string 2>/dev/null)
+
+  if ioreg -rn AppleSmartBattery 2>/dev/null | grep -q '"CycleCount"'; then
+    LAPTOP=1
+  fi
+
+  info "Model: $(json_find "$hw" machine_name) ($(sysctl -n hw.model))"
+  info "macOS: $(sw_vers -productVersion)"
+  info "Serial number: ${SERIAL:-unknown}"
+
+  if [ -z "$PART" ]; then
+    info "Part number: ${part:-not reported by this Mac}"
+  else
+    case "$part" in
+      "") warn "Part number: could not read it, check by hand" ;;
+      "$PART"*) pass "Part number: $part" ;;
+      *) fail "Part number: $part, expected $PART*" ;;
+    esac
+  fi
+  compare "Chip" "${CHIP#Apple }" "${chip#Apple }"
+  compare "CPU cores" "$CPU" "$(sysctl -n hw.physicalcpu 2>/dev/null)"
+  cores=$(json_find "$gpu" sppci_cores)
+  # Intel Macs do not report GPU cores.
+  if [ -n "$GPU$cores" ]; then compare "GPU cores" "$GPU" "$cores"; fi
+  bytes=$(sysctl -n hw.memsize 2>/dev/null)
+  compare "Memory, GB" "$RAM" "${bytes:+$((bytes / 1073741824))}"
+
+  # A "512 GB" disk is not exactly 512 * 10^9 bytes, so allow 5%.
+  plist=$(diskutil info -plist disk0 2>/dev/null)
+  disk=$(plist_find "$plist" Size)
+  case "$disk" in
+    "" | *[!0-9]*) warn "SSD: could not read the size, check by hand" ;;
+    *)
+      size=$((disk / 1000000000))
+      if [ -z "$SSD" ]; then
+        info "SSD: $size GB"
+      elif [ "$size" -ge $((SSD * 95 / 100)) ] && [ "$size" -le $((SSD * 105 / 100)) ]; then
+        pass "SSD: $size GB"
+      else
+        fail "SSD: $size GB, expected about $SSD GB"
+      fi
+      ;;
+  esac
+  # Only one process at a time can read S.M.A.R.T., so try again if it is busy.
+  smart=$(plist_find "$plist" SMARTStatus)
+  for _ in 1 2 3; do
+    if [ -n "$smart" ] && [ "$smart" != "Not Supported" ]; then break; fi
+    sleep 1
+    smart=$(plist_find "$(diskutil info -plist disk0 2>/dev/null)" SMARTStatus)
+  done
+  case "$smart" in
+    Verified) pass "SSD S.M.A.R.T. status: Verified" ;;
+    "" | "Not Supported") warn "SSD S.M.A.R.T. status: could not read it" ;;
+    *) fail "SSD S.M.A.R.T. status is not Verified" ;;
+  esac
+}
+
+check_locks() {
+  section "Locks (do not buy if any of them is on)"
+  local out
+  case "$LOCK" in
+    activation_lock_disabled) pass "Activation Lock is off" ;;
+    activation_lock_enabled)
+      if [ "$AUTO" = 1 ]; then
+        warn "Activation Lock is ON: fine only if you signed in to your own Apple Account"
+      else
+        info "Activation Lock is ON. This is fine only if you signed in to your own Apple Account."
+        ask "The Activation Lock is mine"
+      fi
+      ;;
+    *) warn "Activation Lock: could not read it, check in System Information" ;;
+  esac
+
+  out=$(profiles status -type enrollment 2>&1)
+  if printf '%s' "$out" | grep -q ': Yes'; then
+    fail "The Mac is managed by an organization (MDM)"
+  elif printf '%s' "$out" | grep -q 'MDM enrollment: No'; then
+    pass "The Mac is not enrolled in MDM now"
+  else
+    warn "MDM: could not read the status"
+  fi
+
+  # The Mac can belong to an organization and not be enrolled yet, for example
+  # when it was set up without internet. Only Apple's servers know that.
+  # --auto never asks for a password, but uses sudo if it is already unlocked.
+  if [ "$AUTO" = 1 ] && ! sudo -n true 2>/dev/null; then
+    skip "Is the Mac assigned to an organization: run \"sudo -v\" first or do not use --auto"
+    return
+  fi
+  info "Asking Apple if the Mac is assigned to an organization."
+  if [ "$AUTO" = 0 ]; then
+    info "It needs the password of this Mac's user (Ctrl+D to skip)."
+  fi
+  out=$(sudo profiles show -type enrollment 2>&1 </dev/null)
+  if printf '%s' "$out" | grep -qE 'ConfigurationURL|OrganizationName'; then
+    fail "The Mac is assigned to an organization (Remote Management)"
+    printf '%s\n' "$out" | grep -E 'OrganizationName|ConfigurationURL'
+  elif printf '%s' "$out" | grep -qiE '\(null\)|not DEP enabled|\{[[:space:]]*\}'; then
+    pass "The Mac is not assigned to an organization"
+  else
+    warn "Organization check has no clear answer: $(printf '%s' "$out" | tail -n 1)"
+  fi
+}
+
+check_battery() {
+  if [ "$LAPTOP" = 0 ]; then return; fi
+  section "Battery"
+  local power cycles capacity health
+  power=$(system_profiler -json SPPowerDataType 2>/dev/null)
+  cycles=$(json_find "$power" sppower_battery_cycle_count)
+  capacity=$(json_find "$power" sppower_battery_health_maximum_capacity)
+  capacity=${capacity%%[!0-9]*}
+  health=$(json_find "$power" sppower_battery_health)
+
+  case "$health" in
+    Good | Normal) pass "Condition: Normal" ;;
+    "") warn "Condition: could not read it" ;;
+    *) fail "Condition: $health" ;;
+  esac
+  if [ -z "$capacity" ]; then
+    warn "Maximum capacity: could not read it"
+  elif [ "$capacity" -lt "${MIN_CAPACITY:-80}" ]; then
+    fail "Maximum capacity: $capacity%, expected at least ${MIN_CAPACITY:-80}%"
+  elif [ -z "$MIN_CAPACITY" ] && [ "$capacity" -lt 98 ]; then
+    warn "Maximum capacity: $capacity%, fine for a used Mac, not for a new one"
+  else
+    pass "Maximum capacity: $capacity%"
+  fi
+  if [ -z "$cycles" ]; then
+    warn "Cycles: could not read them"
+  elif [ -n "$MAX_CYCLES" ] && [ "$cycles" -gt "$MAX_CYCLES" ]; then
+    fail "Cycles: $cycles, expected at most $MAX_CYCLES"
+  elif [ -z "$MAX_CYCLES" ] && [ "$cycles" -gt 10 ]; then
+    warn "Cycles: $cycles, fine for a used Mac, not for a new one"
+  else
+    pass "Cycles: $cycles"
+  fi
+}
+
+check_wireless() {
+  section "Wi-Fi and Bluetooth"
+  local device
+  device=$(networksetup -listallhardwareports 2>/dev/null | grep -A 1 'Wi-Fi' | sed -n 's/^Device: //p')
+  if [ -n "$device" ] && ifconfig "$device" 2>/dev/null | grep -q 'status: active'; then
+    pass "Wi-Fi is connected"
+  else
+    warn "Wi-Fi is not connected"
+  fi
+  if curl -fsS -m 10 -o /dev/null https://www.apple.com 2>/dev/null; then
+    pass "Internet works"
+  else
+    warn "No answer from apple.com"
+  fi
+  case "$(json_find "$(system_profiler -json SPBluetoothDataType 2>/dev/null)" controller_state)" in
+    attrib_on) pass "Bluetooth is on" ;;
+    attrib_off) warn "Bluetooth is off, turn it on and check" ;;
+    *) fail "Bluetooth controller is not found" ;;
+  esac
+}
+
+check_box() {
+  section "Box and serial number"
+  ask "Box: no dents, moisture, or traces of opening"
+  ask "Serial number ${SERIAL:-} is the same on the box and the case"
+  if [ -n "${SERIAL:-}" ]; then
+    printf '%s' "$SERIAL" | as_user pbcopy
+    info "The serial number is in the clipboard, paste it on the Apple page."
+  fi
+  as_user open https://checkcoverage.apple.com
+  ask "Apple coverage: the model matches, the warranty has not been running for long"
+}
+
+check_ports() {
+  section "Ports"
+  local port
+  port=1
+  while confirm "Check port $port with a flash drive?"; do
+    pause "Plug the flash drive in port $port and wait 5 seconds."
+    if diskutil list external physical 2>/dev/null | grep -q '^/dev/'; then
+      pass "Port $port: the flash drive is found"
+    else
+      ask "Port $port: the flash drive is not found by the script, but it works in Finder"
+    fi
+    if [ "$LAPTOP" = 1 ] && confirm "Can port $port charge the laptop?"; then
+      pause "Eject the flash drive, plug in only the charger in port $port."
+      sleep 2
+      if pmset -g batt | grep -q 'AC Power'; then
+        pass "Port $port: charger works"
+      else
+        ask "Port $port: the script sees no charger, but the battery menu shows it"
+      fi
+    fi
+    port=$((port + 1))
+  done
+  if [ "$port" = 1 ]; then warn "Not checked: ports"; fi
+}
+
+write_page() {
+  cat <<'HTML'
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<title>MacBook Check</title>
+<style>
+  body { font: 16px -apple-system, sans-serif; margin: 24px; background: #fff; color: #222; }
+  button { font: inherit; padding: 8px 14px; margin-right: 8px; }
+  .row { display: flex; gap: 6px; margin-bottom: 6px; max-width: 900px; }
+  .key { flex: 1; padding: 12px 2px; text-align: center; border: 1px solid #999; border-radius: 6px; font-size: 13px; }
+  .key.on { background: #2e9e4f; color: #fff; }
+  #screen { display: none; position: fixed; inset: 0; cursor: none; }
+</style>
+<h1>MacBook Check</h1>
+<h2>1. Display</h2>
+<p>Look for dead pixels and uneven light. A click or a key shows the next color.</p>
+<button id="display">Start the display test</button>
+<h2>2. Speakers and headphones</h2>
+<p>Turn the volume up and listen for wheezing. Repeat with the headphones.</p>
+<button data-pan="-1">Left</button>
+<button data-pan="1">Right</button>
+<button data-pan="0">Both</button>
+<h2>3. Keyboard</h2>
+<p>Press every key until all of them are green: <b id="left"></b> left.
+Check the top row (brightness, sound), Fn, and Touch ID by hand.</p>
+<div id="keys"></div>
+<div id="screen"></div>
+<script>
+  const screenEl = document.getElementById('screen');
+  const colors = ['#fff', '#000', '#f00', '#0f0', '#00f', '#808080'];
+  let color = -1;
+  function next() {
+    color += 1;
+    if (color >= colors.length) {
+      color = -1;
+      screenEl.style.display = 'none';
+      if (document.fullscreenElement) document.exitFullscreen();
+      return;
+    }
+    screenEl.style.background = colors[color];
+    screenEl.style.display = 'block';
+  }
+  document.getElementById('display').onclick = (e) => {
+    e.target.blur();
+    if (document.documentElement.requestFullscreen) {
+      document.documentElement.requestFullscreen().catch(() => {});
+    }
+    next();
+  };
+  screenEl.onclick = next;
+
+  let audio;
+  document.querySelectorAll('[data-pan]').forEach((button) => {
+    button.onclick = () => {
+      button.blur();
+      audio = audio || new AudioContext();
+      const now = audio.currentTime;
+      const tone = audio.createOscillator();
+      const pan = audio.createStereoPanner();
+      const gain = audio.createGain();
+      pan.pan.value = Number(button.dataset.pan);
+      gain.gain.value = 0.5;
+      tone.frequency.setValueAtTime(80, now);
+      tone.frequency.exponentialRampToValueAtTime(8000, now + 5);
+      tone.connect(gain).connect(pan).connect(audio.destination);
+      tone.start(now);
+      tone.stop(now + 5);
+    };
+  });
+
+  const rows = [
+    'Escape',
+    'Backquote Digit1 Digit2 Digit3 Digit4 Digit5 Digit6 Digit7 Digit8 Digit9 Digit0 Minus Equal Backspace',
+    'Tab KeyQ KeyW KeyE KeyR KeyT KeyY KeyU KeyI KeyO KeyP BracketLeft BracketRight Backslash',
+    'CapsLock KeyA KeyS KeyD KeyF KeyG KeyH KeyJ KeyK KeyL Semicolon Quote Enter',
+    'ShiftLeft KeyZ KeyX KeyC KeyV KeyB KeyN KeyM Comma Period Slash ShiftRight',
+    'ControlLeft AltLeft MetaLeft Space MetaRight AltRight ArrowLeft ArrowUp ArrowDown ArrowRight',
+  ];
+  const keys = {};
+  for (const row of rows) {
+    const line = document.createElement('div');
+    line.className = 'row';
+    for (const code of row.split(' ')) {
+      const key = document.createElement('div');
+      key.className = 'key';
+      key.textContent = code.replace(/^(Key|Digit|Arrow)/, '')
+        .replace('Meta', 'Cmd ').replace('Alt', 'Opt ');
+      keys[code] = key;
+      line.append(key);
+    }
+    document.getElementById('keys').append(line);
+  }
+  function count() {
+    document.getElementById('left').textContent =
+      Object.values(keys).filter((key) => !key.classList.contains('on')).length;
+  }
+  function press(e) {
+    e.preventDefault();
+    if (keys[e.code]) keys[e.code].classList.add('on');
+    count();
+  }
+  addEventListener('keydown', (e) => {
+    press(e);
+    if (color >= 0 && !e.repeat) next();
+  });
+  addEventListener('keyup', press);
+  count();
+</script>
+</html>
+HTML
+}
+
+check_hardware() {
+  section "Hardware"
+  ask "Case: no scratches, dents, or traces of a screwdriver"
+  if [ "$LAPTOP" = 1 ]; then ask "Lid: closes evenly, the hinge is not loose"; fi
+
+  # Not $TMPDIR: with sudo it is root's folder, closed for the browser.
+  TMP=$(mktemp -d /tmp/macbook-check.XXXXXX) || { warn "Could not create the test page"; return; }
+  write_page >"$TMP/macbook-check.html"
+  chmod 755 "$TMP"
+  chmod 644 "$TMP/macbook-check.html"
+  info "Opening the test page: display, sound, keyboard."
+  as_user open "$TMP/macbook-check.html"
+  ask "Display: no dead pixels, even backlight"
+  ask "Display: brightness control is smooth"
+  ask "Speakers: left and right work, no wheezing at high volume"
+  ask "Headphone jack: both sides work"
+  if [ "$LAPTOP" = 0 ]; then
+    info "Skip the keyboard, trackpad, and Touch ID if they are not sold with this Mac."
+  fi
+  ask "Keyboard: every key works, including the top row and Fn"
+  ask "Trackpad: click, scroll, and zoom"
+  ask "Touch ID: a finger can be added in System Settings and works"
+
+  if system_profiler -json SPCameraDataType 2>/dev/null | grep -q '"_name"'; then
+    info "Opening Photo Booth: record a short video and play it."
+    as_user open -a "Photo Booth"
+    ask "Camera and microphone: picture and sound are fine"
+  else
+    info "No camera is found."
+  fi
+}
+
+check_payment() {
+  section "Payment"
+  ask "Charger or power cable is in the box"
+  ask "Receipt has the model and the serial number"
+  ask "Warranty card has the period and the shop stamp"
+}
+
+summary() {
+  section "Result"
+  info "Passed: $PASSED"
+  if [ -n "$WARNED" ]; then
+    printf '%sLook at it by hand:%s\n%s' "$YELLOW" "$RESET" "$WARNED"
+  fi
+  if [ -n "$SKIPPED" ]; then
+    printf 'Skipped in this mode:\n%s' "$SKIPPED"
+  fi
+  if [ -n "$FAILED" ]; then
+    printf '%sProblems:%s\n%s' "$RED" "$RESET" "$FAILED"
+    printf '\n%sDo not pay until every problem is explained.%s\n' "$RED$BOLD" "$RESET"
+    return 1
+  fi
+  if [ -n "$WARNED$SKIPPED" ]; then
+    printf '\n%sNo problems found, but some checks are still open.%s\n' "$YELLOW$BOLD" "$RESET"
+  else
+    printf '\n%sEverything is fine.%s\n' "$GREEN$BOLD" "$RESET"
+  fi
+}
+
+# shellcheck disable=SC2329 # called by trap
+cleanup() { [ -z "$TMP" ] || rm -rf "$TMP"; }
+
+main() {
+  case "${1-}" in
+    "") ;;
+    --auto) AUTO=1 ;;
+    *)
+      echo "Usage: macbook-check [--auto]" >&2
+      exit 2
+      ;;
+  esac
+  if [ "$(uname -s)" != Darwin ]; then
+    echo "This script works only on macOS." >&2
+    exit 2
+  fi
+  if [ "$AUTO" = 0 ] && ! { exec 3</dev/tty; } 2>/dev/null; then
+    echo "No terminal for questions, running only the automatic checks." >&2
+    AUTO=1
+  fi
+  trap cleanup EXIT
+  trap 'exit 130' INT TERM
+
+  check_model
+  check_locks
+  check_battery
+  check_wireless
+  if [ "$AUTO" = 0 ]; then
+    check_box
+    check_hardware
+    check_ports
+    check_payment
+  fi
+  summary
+}
+
+# The last line: a partly downloaded script runs nothing. With "exit" here bash
+# does not read the file again if it was changed during the run.
+main "$@"; exit

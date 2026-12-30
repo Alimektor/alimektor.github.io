@@ -1,0 +1,211 @@
+#!/bin/bash
+#
+# Show the serial numbers of a Mac and its parts, and check it for MDM.
+#
+#   curl -fsSL https://alimektor.github.io/macbook-serial | bash
+#
+# Compare with the serial number on the box or the case:
+#
+#   curl -fsSL https://alimektor.github.io/macbook-serial | bash -s -- SERIAL
+#
+# Without sudo (skips the question to Apple about the organization):
+#
+#   curl -fsSL https://alimektor.github.io/macbook-serial | bash -s -- --no-sudo
+#
+# Exit code: 0 - no problems, 1 - problems found, 2 - wrong usage.
+# It changes no settings, installs nothing, and does not send the serial
+# numbers anywhere. Do not publish its output: it contains serial numbers.
+
+set -u
+
+USE_SUDO=1
+EXPECTED=""
+SERIAL=""
+FAILS=0
+WARNS=0
+SKIPS=0
+
+if [ -t 1 ]; then
+  RED=$'\033[31m' GREEN=$'\033[32m' YELLOW=$'\033[33m' BOLD=$'\033[1m' RESET=$'\033[0m'
+else
+  RED="" GREEN="" YELLOW="" BOLD="" RESET=""
+fi
+
+section() { printf '\n%s== %s ==%s\n' "$BOLD" "$1" "$RESET"; }
+info() { printf '  %s\n' "$1"; }
+row() { printf '  %-16s %s\n' "$1" "${2:-not reported}"; }
+pass() { printf '  %s[ OK ]%s %s\n' "$GREEN" "$RESET" "$1"; }
+warn() {
+  printf '  %s[WARN]%s %s\n' "$YELLOW" "$RESET" "$1"
+  WARNS=$((WARNS + 1))
+}
+fail() {
+  printf '  %s[FAIL]%s %s\n' "$RED" "$RESET" "$1"
+  FAILS=$((FAILS + 1))
+}
+
+# json_find <data type> <key>: the first value with this key.
+json_find() {
+  system_profiler -json "$1" 2>/dev/null |
+    sed -n -E "s/^.*\"$2\" : \"?([^\",]*)\"?,?\$/\1/p" | head -n 1
+}
+
+# registry <document> <key>: a text value of the I/O Registry.
+registry() {
+  local value
+  value=$(printf '%s\n' "$1" | LC_ALL=C sed -n -E "s/^.*\"$2\" = (.*)\$/\1/p" | head -n 1)
+  case "$value" in
+    '<"'*) value=${value#<\"} value=${value%\">} ;;
+    '<'*) value=$(printf '%s' "$value" | tr -d '<>' | xxd -r -p | tr -d '\0') ;;
+    '"'*) value=${value#\"} value=${value%\"} ;;
+  esac
+  printf '%s' "$value"
+}
+
+check_serials() {
+  section "Serial numbers"
+  local platform tree board
+  platform=$(ioreg -rd1 -c IOPlatformExpertDevice 2>/dev/null)
+  tree=$(ioreg -l -w 0 2>/dev/null)
+  SERIAL=$(json_find SPHardwareDataType serial_number)
+  board=$(registry "$platform" IOPlatformSerialNumber)
+
+  row "Mac" "$SERIAL"
+  row "Logic board" "$(registry "$platform" mlb-serial-number)"
+  row "SSD" "$(json_find SPNVMeDataType device_serial)"
+  row "Battery" "$(json_find SPPowerDataType sppower_battery_serial_number)"
+  row "Display panel" "$(registry "$tree" raw-panel-serial-number)"
+  row "Camera" "$(registry "$tree" FrontCameraModuleSerialNumString)"
+  row "Charger" "$(json_find SPPowerDataType sppower_ac_charger_serial_number)"
+  row "Model" "$(sysctl -n hw.model) $(json_find SPHardwareDataType model_number)"
+  # The file appears when Setup Assistant is finished.
+  row "First setup" "$(stat -f %Sm -t %Y-%m-%d /var/db/.AppleSetupDone 2>/dev/null)"
+  printf '\n'
+
+  if [ -z "$SERIAL" ] || [ -z "$board" ]; then
+    fail "The Mac has no serial number: the logic board was probably replaced or repaired"
+  elif [ "$SERIAL" = "$board" ]; then
+    pass "System Information and the logic board report the same serial number"
+  else
+    fail "The logic board reports another serial number: $board"
+  fi
+  if [ -z "$EXPECTED" ]; then
+    info "Compare the serial number with the box, the case, and the receipt."
+  elif [ "$EXPECTED" = "$SERIAL" ]; then
+    pass "The serial number matches $EXPECTED"
+  else
+    fail "The serial number is $SERIAL, expected $EXPECTED"
+  fi
+  info "Warranty and model: https://checkcoverage.apple.com"
+}
+
+check_activation_lock() {
+  section "Activation Lock"
+  case "$(json_find SPHardwareDataType activation_lock_status)" in
+    activation_lock_disabled) pass "Activation Lock is off" ;;
+    activation_lock_enabled) warn "Activation Lock is ON: fine only if it is your own Apple Account" ;;
+    *) warn "This Mac does not report Activation Lock, check System Information" ;;
+  esac
+}
+
+check_mdm() {
+  section "MDM"
+  local out path agents
+  out=$(profiles status -type enrollment 2>&1)
+  if printf '%s' "$out" | grep -q ': Yes'; then
+    fail "The Mac is managed by an organization"
+    printf '%s\n' "$out"
+  elif printf '%s' "$out" | grep -q 'MDM enrollment: No'; then
+    pass "The Mac is not enrolled in MDM now"
+  else
+    warn "Could not read the MDM status"
+  fi
+
+  # Apple's own Screen Time installs a com.apple.ManagedSettings profile.
+  out=$(profiles list 2>/dev/null | grep 'profileIdentifier' | grep -v 'com.apple.ManagedSettings')
+  if [ -n "$out" ]; then
+    warn "Configuration profiles are installed for this user:"
+    printf '%s\n' "$out"
+  else
+    pass "No configuration profiles for this user"
+  fi
+
+  agents=""
+  for path in /usr/local/bin/jamf /usr/local/jamf "/Library/Application Support/JAMF" \
+    /Library/Kandji /Library/Intune "/Library/Application Support/Mosyle" \
+    "/Library/Addigy" "/Library/Application Support/AirWatch"; do
+    if [ -e "$path" ]; then agents="$agents $path;"; fi
+  done
+  if [ -n "$agents" ]; then
+    fail "Files of a management agent are found:$agents"
+  else
+    pass "No files of the common management agents"
+  fi
+
+  # A known trick to hide Remote Management: block Apple's servers.
+  out=$(grep -vE '^[[:space:]]*#' /etc/hosts 2>/dev/null | grep -iE 'apple\.com')
+  if [ -n "$out" ]; then
+    fail "Apple servers are redirected in /etc/hosts, this can hide MDM:"
+    printf '%s\n' "$out"
+  else
+    pass "Apple servers are not blocked in /etc/hosts"
+  fi
+
+  # Only Apple's servers know if the Mac is assigned but not enrolled yet.
+  if [ "$USE_SUDO" = 0 ]; then
+    printf '  [SKIP] %s\n' "Is the Mac assigned to an organization: run without --no-sudo"
+    SKIPS=$((SKIPS + 1))
+    return
+  fi
+  info "Asking Apple if the Mac is assigned to an organization."
+  info "It needs the password of this Mac's user (Ctrl+D to skip)."
+  out=$(sudo profiles show -type enrollment 2>&1 </dev/null)
+  if printf '%s' "$out" | grep -qE 'ConfigurationURL|OrganizationName'; then
+    fail "The Mac is assigned to an organization (Remote Management)"
+    printf '%s\n' "$out" | grep -E 'OrganizationName|ConfigurationURL'
+  elif printf '%s' "$out" | grep -qiE '\(null\)|not DEP enabled|\{[[:space:]]*\}'; then
+    pass "The Mac is not assigned to an organization"
+  else
+    warn "Organization check has no clear answer: $(printf '%s' "$out" | tail -n 1)"
+  fi
+}
+
+usage() {
+  echo "Usage: macbook-serial [--no-sudo] [SERIAL]" >&2
+  exit 2
+}
+
+main() {
+  while [ "$#" -gt 0 ]; do
+    case "$1" in
+      --no-sudo) USE_SUDO=0 ;;
+      "" | *[!A-Za-z0-9]*) usage ;;
+      *) EXPECTED=$(printf '%s' "$1" | tr '[:lower:]' '[:upper:]') ;;
+    esac
+    shift
+  done
+  if [ "$(uname -s)" != Darwin ]; then
+    echo "This script works only on macOS." >&2
+    exit 2
+  fi
+
+  check_serials
+  check_activation_lock
+  check_mdm
+
+  section "Result"
+  if [ "$FAILS" -gt 0 ]; then
+    printf '%sProblems: %s. Do not pay until every problem is explained.%s\n' "$RED$BOLD" "$FAILS" "$RESET"
+    exit 1
+  elif [ "$WARNS" -gt 0 ]; then
+    printf '%sNo problems found, but look at the warnings: %s.%s\n' "$YELLOW$BOLD" "$WARNS" "$RESET"
+  elif [ "$SKIPS" -gt 0 ]; then
+    printf '%sNo problems found, but one check was skipped.%s\n' "$YELLOW$BOLD" "$RESET"
+  else
+    printf '%sEverything is fine.%s\n' "$GREEN$BOLD" "$RESET"
+  fi
+}
+
+# The last line: a partly downloaded script runs nothing. With "exit" here bash
+# does not read the file again if it was changed during the run.
+main "$@"; exit
