@@ -1,0 +1,844 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss xmlns:atom="http://www.w3.org/2005/Atom" version="2.0">
+    <channel>
+      <title>Alimektor - macos</title>
+      <link>https://alimektor.github.io</link>
+      <description>This is a story not about how much time you have, it&#x27;s about how you use it.</description>
+      <generator>Zola</generator>
+      <language>en</language>
+      <atom:link href="https://alimektor.github.io/tags/macos/rss.xml" rel="self" type="application/rss+xml"/>
+      <lastBuildDate>Thu, 31 Dec 2026 00:00:00 +0000</lastBuildDate>
+      <item>
+          <title>Check a Mac Before Buying</title>
+          <pubDate>Thu, 31 Dec 2026 00:00:00 +0000</pubDate>
+          <author>Unknown</author>
+          <link>https://alimektor.github.io/blog/macbook-check/</link>
+          <guid>https://alimektor.github.io/blog/macbook-check/</guid>
+          <description xml:base="https://alimektor.github.io/blog/macbook-check/">&lt;p&gt;Two scripts help to check a new or used Mac before you pay for it. They use only the stock macOS tools, install nothing, and change no settings.&lt;&#x2F;p&gt;
+&lt;p&gt;Finish the macOS setup, connect to Wi-Fi, open Terminal, and run a command from this page.&lt;&#x2F;p&gt;
+&lt;blockquote&gt;
+&lt;p&gt;Important: do not sign in to your Apple Account before the check. Otherwise, Activation Lock can be on because of you. If Setup Assistant shows someone else’s Activation Lock or the “Remote Management” screen, do not buy this Mac.&lt;&#x2F;p&gt;
+&lt;&#x2F;blockquote&gt;
+&lt;h2 id=&quot;full-check&quot;&gt;Full Check&lt;&#x2F;h2&gt;
+&lt;pre data-lang=&quot;bash&quot; class=&quot;language-bash &quot;&gt;&lt;code class=&quot;language-bash&quot; data-lang=&quot;bash&quot;&gt;curl -fsSL https:&amp;#x2F;&amp;#x2F;alimektor.github.io&amp;#x2F;macbook-check | bash
+&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
+&lt;p&gt;The script checks by itself:&lt;&#x2F;p&gt;
+&lt;ul&gt;
+&lt;li&gt;Model, chip, memory, SSD size, and S.M.A.R.T. status.&lt;&#x2F;li&gt;
+&lt;li&gt;Activation Lock and MDM.&lt;&#x2F;li&gt;
+&lt;li&gt;Battery condition, capacity, and cycles.&lt;&#x2F;li&gt;
+&lt;li&gt;Wi-Fi, internet, and Bluetooth.&lt;&#x2F;li&gt;
+&lt;&#x2F;ul&gt;
+&lt;p&gt;Then it asks you about the box, case, display, speakers, keyboard, camera, ports, and receipt. It opens a test page for the display, sound, and keyboard. Answer &lt;code&gt;y&lt;&#x2F;code&gt; (fine), &lt;code&gt;n&lt;&#x2F;code&gt; (problem), or &lt;code&gt;s&lt;&#x2F;code&gt; (skip).&lt;&#x2F;p&gt;
+&lt;p&gt;Run only the automatic checks, without questions:&lt;&#x2F;p&gt;
+&lt;pre data-lang=&quot;bash&quot; class=&quot;language-bash &quot;&gt;&lt;code class=&quot;language-bash&quot; data-lang=&quot;bash&quot;&gt;curl -fsSL https:&amp;#x2F;&amp;#x2F;alimektor.github.io&amp;#x2F;macbook-check | bash -s -- --auto
+&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
+&lt;h3 id=&quot;compare-with-the-order&quot;&gt;Compare with the Order&lt;&#x2F;h3&gt;
+&lt;p&gt;Set the expected configuration, and the script reports every difference. All variables are optional:&lt;&#x2F;p&gt;
+&lt;pre data-lang=&quot;bash&quot; class=&quot;language-bash &quot;&gt;&lt;code class=&quot;language-bash&quot; data-lang=&quot;bash&quot;&gt;curl -fsSL https:&amp;#x2F;&amp;#x2F;alimektor.github.io&amp;#x2F;macbook-check |
+  PART=MHFC4 CHIP=&amp;quot;A18 Pro&amp;quot; CPU=6 GPU=5 RAM=8 SSD=512 MAX_CYCLES=10 bash
+&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;code&gt;PART&lt;&#x2F;code&gt; — the beginning of the part number.&lt;&#x2F;li&gt;
+&lt;li&gt;&lt;code&gt;CHIP&lt;&#x2F;code&gt; — the chip name.&lt;&#x2F;li&gt;
+&lt;li&gt;&lt;code&gt;CPU&lt;&#x2F;code&gt; and &lt;code&gt;GPU&lt;&#x2F;code&gt; — the number of cores.&lt;&#x2F;li&gt;
+&lt;li&gt;&lt;code&gt;RAM&lt;&#x2F;code&gt; and &lt;code&gt;SSD&lt;&#x2F;code&gt; — the size in GB (&lt;code&gt;1000&lt;&#x2F;code&gt; for 1 TB).&lt;&#x2F;li&gt;
+&lt;li&gt;&lt;code&gt;MAX_CYCLES&lt;&#x2F;code&gt; — the maximum number of battery cycles.&lt;&#x2F;li&gt;
+&lt;li&gt;&lt;code&gt;MIN_CAPACITY&lt;&#x2F;code&gt; — the minimum battery capacity in percent.&lt;&#x2F;li&gt;
+&lt;&#x2F;ul&gt;
+&lt;h2 id=&quot;serial-numbers-and-mdm&quot;&gt;Serial Numbers and MDM&lt;&#x2F;h2&gt;
+&lt;pre data-lang=&quot;bash&quot; class=&quot;language-bash &quot;&gt;&lt;code class=&quot;language-bash&quot; data-lang=&quot;bash&quot;&gt;curl -fsSL https:&amp;#x2F;&amp;#x2F;alimektor.github.io&amp;#x2F;macbook-serial | bash
+&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
+&lt;p&gt;The script shows the serial numbers of the Mac, logic board, SSD, battery, display, camera, and charger. It also looks for traces of MDM: enrollment, profiles, management agents, and Apple servers blocked in &lt;code&gt;&#x2F;etc&#x2F;hosts&lt;&#x2F;code&gt;.&lt;&#x2F;p&gt;
+&lt;p&gt;Compare the Mac with the serial number on the box:&lt;&#x2F;p&gt;
+&lt;pre data-lang=&quot;bash&quot; class=&quot;language-bash &quot;&gt;&lt;code class=&quot;language-bash&quot; data-lang=&quot;bash&quot;&gt;curl -fsSL https:&amp;#x2F;&amp;#x2F;alimektor.github.io&amp;#x2F;macbook-serial | bash -s -- SERIAL
+&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
+&lt;p&gt;Check the warranty by hand on the &lt;a rel=&quot;noopener&quot; target=&quot;_blank&quot; href=&quot;https:&#x2F;&#x2F;checkcoverage.apple.com&quot;&gt;Apple coverage page&lt;&#x2F;a&gt;.&lt;&#x2F;p&gt;
+&lt;blockquote&gt;
+&lt;p&gt;Important: do not publish the output, it contains serial numbers.&lt;&#x2F;p&gt;
+&lt;&#x2F;blockquote&gt;
+&lt;h2 id=&quot;why-does-it-ask-for-a-password&quot;&gt;Why Does It Ask for a Password?&lt;&#x2F;h2&gt;
+&lt;p&gt;A Mac can belong to an organization and not be enrolled in MDM yet. Only Apple’s servers know that, and macOS allows this request only with &lt;code&gt;sudo&lt;&#x2F;code&gt;:&lt;&#x2F;p&gt;
+&lt;pre data-lang=&quot;bash&quot; class=&quot;language-bash &quot;&gt;&lt;code class=&quot;language-bash&quot; data-lang=&quot;bash&quot;&gt;sudo profiles show -type enrollment
+&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
+&lt;p&gt;Press &lt;code&gt;Ctrl+D&lt;&#x2F;code&gt; to skip it.&lt;&#x2F;p&gt;
+&lt;h2 id=&quot;results&quot;&gt;Results&lt;&#x2F;h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;code&gt;OK&lt;&#x2F;code&gt; — the check is passed.&lt;&#x2F;li&gt;
+&lt;li&gt;&lt;code&gt;WARN&lt;&#x2F;code&gt; — look at it by hand.&lt;&#x2F;li&gt;
+&lt;li&gt;&lt;code&gt;SKIP&lt;&#x2F;code&gt; — the check does not run in this mode.&lt;&#x2F;li&gt;
+&lt;li&gt;&lt;code&gt;FAIL&lt;&#x2F;code&gt; — do not pay until it is explained.&lt;&#x2F;li&gt;
+&lt;&#x2F;ul&gt;
+&lt;h2 id=&quot;source-code&quot;&gt;Source Code&lt;&#x2F;h2&gt;
+&lt;p&gt;Read a script before you run it with &lt;code&gt;curl | bash&lt;&#x2F;code&gt;.&lt;&#x2F;p&gt;
+&lt;h3 id=&quot;macbook-check&quot;&gt;macbook-check&lt;&#x2F;h3&gt;
+&lt;pre data-lang=&quot;bash&quot; class=&quot;language-bash &quot;&gt;&lt;code class=&quot;language-bash&quot; data-lang=&quot;bash&quot;&gt;#!&amp;#x2F;bin&amp;#x2F;bash
+#
+# Check any Mac before paying for it: MacBook, iMac, Mac mini, new or used.
+#
+#   curl -fsSL https:&amp;#x2F;&amp;#x2F;alimektor.github.io&amp;#x2F;macbook-check | bash
+#
+# Only the automatic checks, without questions:
+#
+#   curl -fsSL https:&amp;#x2F;&amp;#x2F;alimektor.github.io&amp;#x2F;macbook-check | bash -s -- --auto
+#
+# Compare with the order (every variable is optional):
+#
+#   curl -fsSL https:&amp;#x2F;&amp;#x2F;alimektor.github.io&amp;#x2F;macbook-check |
+#     PART=MHFC4 CHIP=&amp;quot;A18 Pro&amp;quot; CPU=6 GPU=5 RAM=8 SSD=512 MAX_CYCLES=10 bash
+#
+# Serial numbers of the parts and a deeper MDM check:
+#
+#   curl -fsSL https:&amp;#x2F;&amp;#x2F;alimektor.github.io&amp;#x2F;macbook-serial | bash
+#
+# It changes no settings, installs nothing, and sends no data anywhere.
+# It works with the stock macOS tools only (bash 3.2, no Xcode tools).
+
+set -u
+
+# The order. Without a value the script only shows what it found.
+PART=&amp;quot;${PART-}&amp;quot;
+CHIP=&amp;quot;${CHIP-}&amp;quot;
+CPU=&amp;quot;${CPU-}&amp;quot;
+GPU=&amp;quot;${GPU-}&amp;quot;
+RAM=&amp;quot;${RAM-}&amp;quot;
+SSD=&amp;quot;${SSD-}&amp;quot;
+MAX_CYCLES=&amp;quot;${MAX_CYCLES-}&amp;quot;
+MIN_CAPACITY=&amp;quot;${MIN_CAPACITY-}&amp;quot;
+
+AUTO=0
+LAPTOP=0
+TMP=&amp;quot;&amp;quot;
+PASSED=0
+FAILED=&amp;quot;&amp;quot;
+WARNED=&amp;quot;&amp;quot;
+SKIPPED=&amp;quot;&amp;quot;
+
+if [ -t 1 ]; then
+  RED=$&amp;#x27;\033[31m&amp;#x27; GREEN=$&amp;#x27;\033[32m&amp;#x27; YELLOW=$&amp;#x27;\033[33m&amp;#x27; BOLD=$&amp;#x27;\033[1m&amp;#x27; RESET=$&amp;#x27;\033[0m&amp;#x27;
+else
+  RED=&amp;quot;&amp;quot; GREEN=&amp;quot;&amp;quot; YELLOW=&amp;quot;&amp;quot; BOLD=&amp;quot;&amp;quot; RESET=&amp;quot;&amp;quot;
+fi
+
+section() { printf &amp;#x27;\n%s== %s ==%s\n&amp;#x27; &amp;quot;$BOLD&amp;quot; &amp;quot;$1&amp;quot; &amp;quot;$RESET&amp;quot;; }
+info() { printf &amp;#x27;  %s\n&amp;#x27; &amp;quot;$1&amp;quot;; }
+pass() {
+  printf &amp;#x27;  %s[ OK ]%s %s\n&amp;#x27; &amp;quot;$GREEN&amp;quot; &amp;quot;$RESET&amp;quot; &amp;quot;$1&amp;quot;
+  PASSED=$((PASSED + 1))
+}
+fail() {
+  printf &amp;#x27;  %s[FAIL]%s %s\n&amp;#x27; &amp;quot;$RED&amp;quot; &amp;quot;$RESET&amp;quot; &amp;quot;$1&amp;quot;
+  FAILED=&amp;quot;${FAILED}  - $1&amp;quot;$&amp;#x27;\n&amp;#x27;
+}
+warn() {
+  printf &amp;#x27;  %s[WARN]%s %s\n&amp;#x27; &amp;quot;$YELLOW&amp;quot; &amp;quot;$RESET&amp;quot; &amp;quot;$1&amp;quot;
+  WARNED=&amp;quot;${WARNED}  - $1&amp;quot;$&amp;#x27;\n&amp;#x27;
+}
+
+# Questions are read from the terminal: with &amp;quot;curl | bash&amp;quot; stdin is the script.
+ask() {
+  local answer
+  while :; do
+    printf &amp;#x27;  [ ?? ] %s [y&amp;#x2F;n&amp;#x2F;s=skip] &amp;#x27; &amp;quot;$1&amp;quot;
+    if ! read -r answer &amp;lt;&amp;amp;3; then
+      printf &amp;#x27;\n&amp;#x27;
+      warn &amp;quot;Not checked: $1&amp;quot;
+      return
+    fi
+    case &amp;quot;$answer&amp;quot; in
+      y | Y | д | Д) pass &amp;quot;$1&amp;quot;; return ;;
+      n | N | н | Н) fail &amp;quot;$1&amp;quot;; return ;;
+      s | S) warn &amp;quot;Not checked: $1&amp;quot;; return ;;
+    esac
+  done
+}
+
+# A question that is not a check: only &amp;quot;y&amp;quot; means yes.
+confirm() {
+  local answer
+  printf &amp;#x27;  %s [y&amp;#x2F;N] &amp;#x27; &amp;quot;$1&amp;quot;
+  read -r answer &amp;lt;&amp;amp;3 || return 1
+  case &amp;quot;$answer&amp;quot; in y | Y | д | Д) return 0 ;; *) return 1 ;; esac
+}
+
+pause() {
+  local _
+  printf &amp;#x27;  %s Press Enter... &amp;#x27; &amp;quot;$1&amp;quot;
+  read -r _ &amp;lt;&amp;amp;3 || true
+}
+
+# A check that this mode does not run: not a sign of a problem.
+skip() {
+  printf &amp;#x27;  [SKIP] %s\n&amp;#x27; &amp;quot;$1&amp;quot;
+  SKIPPED=&amp;quot;${SKIPPED}  - $1&amp;quot;$&amp;#x27;\n&amp;#x27;
+}
+
+# Apps and the clipboard belong to the user, also when the script runs with sudo.
+as_user() {
+  if [ &amp;quot;$(id -u)&amp;quot; = 0 ] &amp;amp;&amp;amp; [ -n &amp;quot;${SUDO_USER-}&amp;quot; ]; then
+    sudo -u &amp;quot;$SUDO_USER&amp;quot; &amp;quot;$@&amp;quot;
+  else
+    &amp;quot;$@&amp;quot;
+  fi
+}
+
+# json_find &amp;lt;document&amp;gt; &amp;lt;key&amp;gt;: the first scalar with this key at any depth.
+json_find() {
+  printf &amp;#x27;%s\n&amp;#x27; &amp;quot;$1&amp;quot; |
+    sed -n -E &amp;quot;s&amp;#x2F;^.*\&amp;quot;$2\&amp;quot; : \&amp;quot;?([^\&amp;quot;,]*)\&amp;quot;?,?\$&amp;#x2F;\1&amp;#x2F;p&amp;quot; | head -n 1
+}
+
+# plist_find &amp;lt;document&amp;gt; &amp;lt;key&amp;gt;: the value on the line after the key.
+plist_find() {
+  printf &amp;#x27;%s\n&amp;#x27; &amp;quot;$1&amp;quot; | grep -A 1 &amp;quot;&amp;lt;key&amp;gt;$2&amp;lt;&amp;#x2F;key&amp;gt;&amp;quot; |
+    sed -n -E &amp;#x27;s&amp;#x2F;^.*&amp;lt;(string|integer)&amp;gt;(.*)&amp;lt;.*$&amp;#x2F;\2&amp;#x2F;p&amp;#x27; | head -n 1
+}
+
+compare() { # &amp;lt;name&amp;gt; &amp;lt;expected&amp;gt; &amp;lt;actual&amp;gt;
+  if [ -z &amp;quot;$3&amp;quot; ]; then
+    warn &amp;quot;$1: could not read it, check by hand&amp;quot;
+  elif [ -z &amp;quot;$2&amp;quot; ]; then
+    info &amp;quot;$1: $3&amp;quot;
+  elif [ &amp;quot;$2&amp;quot; = &amp;quot;$3&amp;quot; ]; then
+    pass &amp;quot;$1: $3&amp;quot;
+  else
+    fail &amp;quot;$1: $3, expected $2&amp;quot;
+  fi
+}
+
+check_model() {
+  section &amp;quot;Model and configuration&amp;quot;
+  local hw gpu part chip cores bytes plist disk size smart _
+  hw=$(system_profiler -json SPHardwareDataType 2&amp;gt;&amp;#x2F;dev&amp;#x2F;null)
+  gpu=$(system_profiler -json SPDisplaysDataType 2&amp;gt;&amp;#x2F;dev&amp;#x2F;null)
+
+  SERIAL=$(json_find &amp;quot;$hw&amp;quot; serial_number)
+  LOCK=$(json_find &amp;quot;$hw&amp;quot; activation_lock_status)
+  part=$(json_find &amp;quot;$hw&amp;quot; model_number)
+  chip=$(sysctl -n machdep.cpu.brand_string 2&amp;gt;&amp;#x2F;dev&amp;#x2F;null)
+
+  if ioreg -rn AppleSmartBattery 2&amp;gt;&amp;#x2F;dev&amp;#x2F;null | grep -q &amp;#x27;&amp;quot;CycleCount&amp;quot;&amp;#x27;; then
+    LAPTOP=1
+  fi
+
+  info &amp;quot;Model: $(json_find &amp;quot;$hw&amp;quot; machine_name) ($(sysctl -n hw.model))&amp;quot;
+  info &amp;quot;macOS: $(sw_vers -productVersion)&amp;quot;
+  info &amp;quot;Serial number: ${SERIAL:-unknown}&amp;quot;
+
+  if [ -z &amp;quot;$PART&amp;quot; ]; then
+    info &amp;quot;Part number: ${part:-not reported by this Mac}&amp;quot;
+  else
+    case &amp;quot;$part&amp;quot; in
+      &amp;quot;&amp;quot;) warn &amp;quot;Part number: could not read it, check by hand&amp;quot; ;;
+      &amp;quot;$PART&amp;quot;*) pass &amp;quot;Part number: $part&amp;quot; ;;
+      *) fail &amp;quot;Part number: $part, expected $PART*&amp;quot; ;;
+    esac
+  fi
+  compare &amp;quot;Chip&amp;quot; &amp;quot;${CHIP#Apple }&amp;quot; &amp;quot;${chip#Apple }&amp;quot;
+  compare &amp;quot;CPU cores&amp;quot; &amp;quot;$CPU&amp;quot; &amp;quot;$(sysctl -n hw.physicalcpu 2&amp;gt;&amp;#x2F;dev&amp;#x2F;null)&amp;quot;
+  cores=$(json_find &amp;quot;$gpu&amp;quot; sppci_cores)
+  # Intel Macs do not report GPU cores.
+  if [ -n &amp;quot;$GPU$cores&amp;quot; ]; then compare &amp;quot;GPU cores&amp;quot; &amp;quot;$GPU&amp;quot; &amp;quot;$cores&amp;quot;; fi
+  bytes=$(sysctl -n hw.memsize 2&amp;gt;&amp;#x2F;dev&amp;#x2F;null)
+  compare &amp;quot;Memory, GB&amp;quot; &amp;quot;$RAM&amp;quot; &amp;quot;${bytes:+$((bytes &amp;#x2F; 1073741824))}&amp;quot;
+
+  # A &amp;quot;512 GB&amp;quot; disk is not exactly 512 * 10^9 bytes, so allow 5%.
+  plist=$(diskutil info -plist disk0 2&amp;gt;&amp;#x2F;dev&amp;#x2F;null)
+  disk=$(plist_find &amp;quot;$plist&amp;quot; Size)
+  case &amp;quot;$disk&amp;quot; in
+    &amp;quot;&amp;quot; | *[!0-9]*) warn &amp;quot;SSD: could not read the size, check by hand&amp;quot; ;;
+    *)
+      size=$((disk &amp;#x2F; 1000000000))
+      if [ -z &amp;quot;$SSD&amp;quot; ]; then
+        info &amp;quot;SSD: $size GB&amp;quot;
+      elif [ &amp;quot;$size&amp;quot; -ge $((SSD * 95 &amp;#x2F; 100)) ] &amp;amp;&amp;amp; [ &amp;quot;$size&amp;quot; -le $((SSD * 105 &amp;#x2F; 100)) ]; then
+        pass &amp;quot;SSD: $size GB&amp;quot;
+      else
+        fail &amp;quot;SSD: $size GB, expected about $SSD GB&amp;quot;
+      fi
+      ;;
+  esac
+  # Only one process at a time can read S.M.A.R.T., so try again if it is busy.
+  smart=$(plist_find &amp;quot;$plist&amp;quot; SMARTStatus)
+  for _ in 1 2 3; do
+    if [ -n &amp;quot;$smart&amp;quot; ] &amp;amp;&amp;amp; [ &amp;quot;$smart&amp;quot; != &amp;quot;Not Supported&amp;quot; ]; then break; fi
+    sleep 1
+    smart=$(plist_find &amp;quot;$(diskutil info -plist disk0 2&amp;gt;&amp;#x2F;dev&amp;#x2F;null)&amp;quot; SMARTStatus)
+  done
+  case &amp;quot;$smart&amp;quot; in
+    Verified) pass &amp;quot;SSD S.M.A.R.T. status: Verified&amp;quot; ;;
+    &amp;quot;&amp;quot; | &amp;quot;Not Supported&amp;quot;) warn &amp;quot;SSD S.M.A.R.T. status: could not read it&amp;quot; ;;
+    *) fail &amp;quot;SSD S.M.A.R.T. status is not Verified&amp;quot; ;;
+  esac
+}
+
+check_locks() {
+  section &amp;quot;Locks (do not buy if any of them is on)&amp;quot;
+  local out
+  case &amp;quot;$LOCK&amp;quot; in
+    activation_lock_disabled) pass &amp;quot;Activation Lock is off&amp;quot; ;;
+    activation_lock_enabled)
+      if [ &amp;quot;$AUTO&amp;quot; = 1 ]; then
+        warn &amp;quot;Activation Lock is ON: fine only if you signed in to your own Apple Account&amp;quot;
+      else
+        info &amp;quot;Activation Lock is ON. This is fine only if you signed in to your own Apple Account.&amp;quot;
+        ask &amp;quot;The Activation Lock is mine&amp;quot;
+      fi
+      ;;
+    *) warn &amp;quot;Activation Lock: could not read it, check in System Information&amp;quot; ;;
+  esac
+
+  out=$(profiles status -type enrollment 2&amp;gt;&amp;amp;1)
+  if printf &amp;#x27;%s&amp;#x27; &amp;quot;$out&amp;quot; | grep -q &amp;#x27;: Yes&amp;#x27;; then
+    fail &amp;quot;The Mac is managed by an organization (MDM)&amp;quot;
+  elif printf &amp;#x27;%s&amp;#x27; &amp;quot;$out&amp;quot; | grep -q &amp;#x27;MDM enrollment: No&amp;#x27;; then
+    pass &amp;quot;The Mac is not enrolled in MDM now&amp;quot;
+  else
+    warn &amp;quot;MDM: could not read the status&amp;quot;
+  fi
+
+  # The Mac can belong to an organization and not be enrolled yet, for example
+  # when it was set up without internet. Only Apple&amp;#x27;s servers know that.
+  # --auto never asks for a password, but uses sudo if it is already unlocked.
+  if [ &amp;quot;$AUTO&amp;quot; = 1 ] &amp;amp;&amp;amp; ! sudo -n true 2&amp;gt;&amp;#x2F;dev&amp;#x2F;null; then
+    skip &amp;quot;Is the Mac assigned to an organization: run \&amp;quot;sudo -v\&amp;quot; first or do not use --auto&amp;quot;
+    return
+  fi
+  info &amp;quot;Asking Apple if the Mac is assigned to an organization.&amp;quot;
+  if [ &amp;quot;$AUTO&amp;quot; = 0 ]; then
+    info &amp;quot;It needs the password of this Mac&amp;#x27;s user (Ctrl+D to skip).&amp;quot;
+  fi
+  out=$(sudo profiles show -type enrollment 2&amp;gt;&amp;amp;1 &amp;lt;&amp;#x2F;dev&amp;#x2F;null)
+  if printf &amp;#x27;%s&amp;#x27; &amp;quot;$out&amp;quot; | grep -qE &amp;#x27;ConfigurationURL|OrganizationName&amp;#x27;; then
+    fail &amp;quot;The Mac is assigned to an organization (Remote Management)&amp;quot;
+    printf &amp;#x27;%s\n&amp;#x27; &amp;quot;$out&amp;quot; | grep -E &amp;#x27;OrganizationName|ConfigurationURL&amp;#x27;
+  elif printf &amp;#x27;%s&amp;#x27; &amp;quot;$out&amp;quot; | grep -qiE &amp;#x27;\(null\)|not DEP enabled|\{[[:space:]]*\}&amp;#x27;; then
+    pass &amp;quot;The Mac is not assigned to an organization&amp;quot;
+  else
+    warn &amp;quot;Organization check has no clear answer: $(printf &amp;#x27;%s&amp;#x27; &amp;quot;$out&amp;quot; | tail -n 1)&amp;quot;
+  fi
+}
+
+check_battery() {
+  if [ &amp;quot;$LAPTOP&amp;quot; = 0 ]; then return; fi
+  section &amp;quot;Battery&amp;quot;
+  local power cycles capacity health
+  power=$(system_profiler -json SPPowerDataType 2&amp;gt;&amp;#x2F;dev&amp;#x2F;null)
+  cycles=$(json_find &amp;quot;$power&amp;quot; sppower_battery_cycle_count)
+  capacity=$(json_find &amp;quot;$power&amp;quot; sppower_battery_health_maximum_capacity)
+  capacity=${capacity%%[!0-9]*}
+  health=$(json_find &amp;quot;$power&amp;quot; sppower_battery_health)
+
+  case &amp;quot;$health&amp;quot; in
+    Good | Normal) pass &amp;quot;Condition: Normal&amp;quot; ;;
+    &amp;quot;&amp;quot;) warn &amp;quot;Condition: could not read it&amp;quot; ;;
+    *) fail &amp;quot;Condition: $health&amp;quot; ;;
+  esac
+  if [ -z &amp;quot;$capacity&amp;quot; ]; then
+    warn &amp;quot;Maximum capacity: could not read it&amp;quot;
+  elif [ &amp;quot;$capacity&amp;quot; -lt &amp;quot;${MIN_CAPACITY:-80}&amp;quot; ]; then
+    fail &amp;quot;Maximum capacity: $capacity%, expected at least ${MIN_CAPACITY:-80}%&amp;quot;
+  elif [ -z &amp;quot;$MIN_CAPACITY&amp;quot; ] &amp;amp;&amp;amp; [ &amp;quot;$capacity&amp;quot; -lt 98 ]; then
+    warn &amp;quot;Maximum capacity: $capacity%, fine for a used Mac, not for a new one&amp;quot;
+  else
+    pass &amp;quot;Maximum capacity: $capacity%&amp;quot;
+  fi
+  if [ -z &amp;quot;$cycles&amp;quot; ]; then
+    warn &amp;quot;Cycles: could not read them&amp;quot;
+  elif [ -n &amp;quot;$MAX_CYCLES&amp;quot; ] &amp;amp;&amp;amp; [ &amp;quot;$cycles&amp;quot; -gt &amp;quot;$MAX_CYCLES&amp;quot; ]; then
+    fail &amp;quot;Cycles: $cycles, expected at most $MAX_CYCLES&amp;quot;
+  elif [ -z &amp;quot;$MAX_CYCLES&amp;quot; ] &amp;amp;&amp;amp; [ &amp;quot;$cycles&amp;quot; -gt 10 ]; then
+    warn &amp;quot;Cycles: $cycles, fine for a used Mac, not for a new one&amp;quot;
+  else
+    pass &amp;quot;Cycles: $cycles&amp;quot;
+  fi
+}
+
+check_wireless() {
+  section &amp;quot;Wi-Fi and Bluetooth&amp;quot;
+  local device
+  device=$(networksetup -listallhardwareports 2&amp;gt;&amp;#x2F;dev&amp;#x2F;null | grep -A 1 &amp;#x27;Wi-Fi&amp;#x27; | sed -n &amp;#x27;s&amp;#x2F;^Device: &amp;#x2F;&amp;#x2F;p&amp;#x27;)
+  if [ -n &amp;quot;$device&amp;quot; ] &amp;amp;&amp;amp; ifconfig &amp;quot;$device&amp;quot; 2&amp;gt;&amp;#x2F;dev&amp;#x2F;null | grep -q &amp;#x27;status: active&amp;#x27;; then
+    pass &amp;quot;Wi-Fi is connected&amp;quot;
+  else
+    warn &amp;quot;Wi-Fi is not connected&amp;quot;
+  fi
+  if curl -fsS -m 10 -o &amp;#x2F;dev&amp;#x2F;null https:&amp;#x2F;&amp;#x2F;www.apple.com 2&amp;gt;&amp;#x2F;dev&amp;#x2F;null; then
+    pass &amp;quot;Internet works&amp;quot;
+  else
+    warn &amp;quot;No answer from apple.com&amp;quot;
+  fi
+  case &amp;quot;$(json_find &amp;quot;$(system_profiler -json SPBluetoothDataType 2&amp;gt;&amp;#x2F;dev&amp;#x2F;null)&amp;quot; controller_state)&amp;quot; in
+    attrib_on) pass &amp;quot;Bluetooth is on&amp;quot; ;;
+    attrib_off) warn &amp;quot;Bluetooth is off, turn it on and check&amp;quot; ;;
+    *) fail &amp;quot;Bluetooth controller is not found&amp;quot; ;;
+  esac
+}
+
+check_box() {
+  section &amp;quot;Box and serial number&amp;quot;
+  ask &amp;quot;Box: no dents, moisture, or traces of opening&amp;quot;
+  ask &amp;quot;Serial number ${SERIAL:-} is the same on the box and the case&amp;quot;
+  if [ -n &amp;quot;${SERIAL:-}&amp;quot; ]; then
+    printf &amp;#x27;%s&amp;#x27; &amp;quot;$SERIAL&amp;quot; | as_user pbcopy
+    info &amp;quot;The serial number is in the clipboard, paste it on the Apple page.&amp;quot;
+  fi
+  as_user open https:&amp;#x2F;&amp;#x2F;checkcoverage.apple.com
+  ask &amp;quot;Apple coverage: the model matches, the warranty has not been running for long&amp;quot;
+}
+
+check_ports() {
+  section &amp;quot;Ports&amp;quot;
+  local port
+  port=1
+  while confirm &amp;quot;Check port $port with a flash drive?&amp;quot;; do
+    pause &amp;quot;Plug the flash drive in port $port and wait 5 seconds.&amp;quot;
+    if diskutil list external physical 2&amp;gt;&amp;#x2F;dev&amp;#x2F;null | grep -q &amp;#x27;^&amp;#x2F;dev&amp;#x2F;&amp;#x27;; then
+      pass &amp;quot;Port $port: the flash drive is found&amp;quot;
+    else
+      ask &amp;quot;Port $port: the flash drive is not found by the script, but it works in Finder&amp;quot;
+    fi
+    if [ &amp;quot;$LAPTOP&amp;quot; = 1 ] &amp;amp;&amp;amp; confirm &amp;quot;Can port $port charge the laptop?&amp;quot;; then
+      pause &amp;quot;Eject the flash drive, plug in only the charger in port $port.&amp;quot;
+      sleep 2
+      if pmset -g batt | grep -q &amp;#x27;AC Power&amp;#x27;; then
+        pass &amp;quot;Port $port: charger works&amp;quot;
+      else
+        ask &amp;quot;Port $port: the script sees no charger, but the battery menu shows it&amp;quot;
+      fi
+    fi
+    port=$((port + 1))
+  done
+  if [ &amp;quot;$port&amp;quot; = 1 ]; then warn &amp;quot;Not checked: ports&amp;quot;; fi
+}
+
+write_page() {
+  cat &amp;lt;&amp;lt;&amp;#x27;HTML&amp;#x27;
+&amp;lt;!DOCTYPE html&amp;gt;
+&amp;lt;html lang=&amp;quot;en&amp;quot;&amp;gt;
+&amp;lt;meta charset=&amp;quot;utf-8&amp;quot;&amp;gt;
+&amp;lt;title&amp;gt;MacBook Check&amp;lt;&amp;#x2F;title&amp;gt;
+&amp;lt;style&amp;gt;
+  body { font: 16px -apple-system, sans-serif; margin: 24px; background: #fff; color: #222; }
+  button { font: inherit; padding: 8px 14px; margin-right: 8px; }
+  .row { display: flex; gap: 6px; margin-bottom: 6px; max-width: 900px; }
+  .key { flex: 1; padding: 12px 2px; text-align: center; border: 1px solid #999; border-radius: 6px; font-size: 13px; }
+  .key.on { background: #2e9e4f; color: #fff; }
+  #screen { display: none; position: fixed; inset: 0; cursor: none; }
+&amp;lt;&amp;#x2F;style&amp;gt;
+&amp;lt;h1&amp;gt;MacBook Check&amp;lt;&amp;#x2F;h1&amp;gt;
+&amp;lt;h2&amp;gt;1. Display&amp;lt;&amp;#x2F;h2&amp;gt;
+&amp;lt;p&amp;gt;Look for dead pixels and uneven light. A click or a key shows the next color.&amp;lt;&amp;#x2F;p&amp;gt;
+&amp;lt;button id=&amp;quot;display&amp;quot;&amp;gt;Start the display test&amp;lt;&amp;#x2F;button&amp;gt;
+&amp;lt;h2&amp;gt;2. Speakers and headphones&amp;lt;&amp;#x2F;h2&amp;gt;
+&amp;lt;p&amp;gt;Turn the volume up and listen for wheezing. Repeat with the headphones.&amp;lt;&amp;#x2F;p&amp;gt;
+&amp;lt;button data-pan=&amp;quot;-1&amp;quot;&amp;gt;Left&amp;lt;&amp;#x2F;button&amp;gt;
+&amp;lt;button data-pan=&amp;quot;1&amp;quot;&amp;gt;Right&amp;lt;&amp;#x2F;button&amp;gt;
+&amp;lt;button data-pan=&amp;quot;0&amp;quot;&amp;gt;Both&amp;lt;&amp;#x2F;button&amp;gt;
+&amp;lt;h2&amp;gt;3. Keyboard&amp;lt;&amp;#x2F;h2&amp;gt;
+&amp;lt;p&amp;gt;Press every key until all of them are green: &amp;lt;b id=&amp;quot;left&amp;quot;&amp;gt;&amp;lt;&amp;#x2F;b&amp;gt; left.
+Check the top row (brightness, sound), Fn, and Touch ID by hand.&amp;lt;&amp;#x2F;p&amp;gt;
+&amp;lt;div id=&amp;quot;keys&amp;quot;&amp;gt;&amp;lt;&amp;#x2F;div&amp;gt;
+&amp;lt;div id=&amp;quot;screen&amp;quot;&amp;gt;&amp;lt;&amp;#x2F;div&amp;gt;
+&amp;lt;script&amp;gt;
+  const screenEl = document.getElementById(&amp;#x27;screen&amp;#x27;);
+  const colors = [&amp;#x27;#fff&amp;#x27;, &amp;#x27;#000&amp;#x27;, &amp;#x27;#f00&amp;#x27;, &amp;#x27;#0f0&amp;#x27;, &amp;#x27;#00f&amp;#x27;, &amp;#x27;#808080&amp;#x27;];
+  let color = -1;
+  function next() {
+    color += 1;
+    if (color &amp;gt;= colors.length) {
+      color = -1;
+      screenEl.style.display = &amp;#x27;none&amp;#x27;;
+      if (document.fullscreenElement) document.exitFullscreen();
+      return;
+    }
+    screenEl.style.background = colors[color];
+    screenEl.style.display = &amp;#x27;block&amp;#x27;;
+  }
+  document.getElementById(&amp;#x27;display&amp;#x27;).onclick = (e) =&amp;gt; {
+    e.target.blur();
+    if (document.documentElement.requestFullscreen) {
+      document.documentElement.requestFullscreen().catch(() =&amp;gt; {});
+    }
+    next();
+  };
+  screenEl.onclick = next;
+
+  let audio;
+  document.querySelectorAll(&amp;#x27;[data-pan]&amp;#x27;).forEach((button) =&amp;gt; {
+    button.onclick = () =&amp;gt; {
+      button.blur();
+      audio = audio || new AudioContext();
+      const now = audio.currentTime;
+      const tone = audio.createOscillator();
+      const pan = audio.createStereoPanner();
+      const gain = audio.createGain();
+      pan.pan.value = Number(button.dataset.pan);
+      gain.gain.value = 0.5;
+      tone.frequency.setValueAtTime(80, now);
+      tone.frequency.exponentialRampToValueAtTime(8000, now + 5);
+      tone.connect(gain).connect(pan).connect(audio.destination);
+      tone.start(now);
+      tone.stop(now + 5);
+    };
+  });
+
+  const rows = [
+    &amp;#x27;Escape&amp;#x27;,
+    &amp;#x27;Backquote Digit1 Digit2 Digit3 Digit4 Digit5 Digit6 Digit7 Digit8 Digit9 Digit0 Minus Equal Backspace&amp;#x27;,
+    &amp;#x27;Tab KeyQ KeyW KeyE KeyR KeyT KeyY KeyU KeyI KeyO KeyP BracketLeft BracketRight Backslash&amp;#x27;,
+    &amp;#x27;CapsLock KeyA KeyS KeyD KeyF KeyG KeyH KeyJ KeyK KeyL Semicolon Quote Enter&amp;#x27;,
+    &amp;#x27;ShiftLeft KeyZ KeyX KeyC KeyV KeyB KeyN KeyM Comma Period Slash ShiftRight&amp;#x27;,
+    &amp;#x27;ControlLeft AltLeft MetaLeft Space MetaRight AltRight ArrowLeft ArrowUp ArrowDown ArrowRight&amp;#x27;,
+  ];
+  const keys = {};
+  for (const row of rows) {
+    const line = document.createElement(&amp;#x27;div&amp;#x27;);
+    line.className = &amp;#x27;row&amp;#x27;;
+    for (const code of row.split(&amp;#x27; &amp;#x27;)) {
+      const key = document.createElement(&amp;#x27;div&amp;#x27;);
+      key.className = &amp;#x27;key&amp;#x27;;
+      key.textContent = code.replace(&amp;#x2F;^(Key|Digit|Arrow)&amp;#x2F;, &amp;#x27;&amp;#x27;)
+        .replace(&amp;#x27;Meta&amp;#x27;, &amp;#x27;Cmd &amp;#x27;).replace(&amp;#x27;Alt&amp;#x27;, &amp;#x27;Opt &amp;#x27;);
+      keys[code] = key;
+      line.append(key);
+    }
+    document.getElementById(&amp;#x27;keys&amp;#x27;).append(line);
+  }
+  function count() {
+    document.getElementById(&amp;#x27;left&amp;#x27;).textContent =
+      Object.values(keys).filter((key) =&amp;gt; !key.classList.contains(&amp;#x27;on&amp;#x27;)).length;
+  }
+  function press(e) {
+    e.preventDefault();
+    if (keys[e.code]) keys[e.code].classList.add(&amp;#x27;on&amp;#x27;);
+    count();
+  }
+  addEventListener(&amp;#x27;keydown&amp;#x27;, (e) =&amp;gt; {
+    press(e);
+    if (color &amp;gt;= 0 &amp;amp;&amp;amp; !e.repeat) next();
+  });
+  addEventListener(&amp;#x27;keyup&amp;#x27;, press);
+  count();
+&amp;lt;&amp;#x2F;script&amp;gt;
+&amp;lt;&amp;#x2F;html&amp;gt;
+HTML
+}
+
+check_hardware() {
+  section &amp;quot;Hardware&amp;quot;
+  ask &amp;quot;Case: no scratches, dents, or traces of a screwdriver&amp;quot;
+  if [ &amp;quot;$LAPTOP&amp;quot; = 1 ]; then ask &amp;quot;Lid: closes evenly, the hinge is not loose&amp;quot;; fi
+
+  # Not $TMPDIR: with sudo it is root&amp;#x27;s folder, closed for the browser.
+  TMP=$(mktemp -d &amp;#x2F;tmp&amp;#x2F;macbook-check.XXXXXX) || { warn &amp;quot;Could not create the test page&amp;quot;; return; }
+  write_page &amp;gt;&amp;quot;$TMP&amp;#x2F;macbook-check.html&amp;quot;
+  chmod 755 &amp;quot;$TMP&amp;quot;
+  chmod 644 &amp;quot;$TMP&amp;#x2F;macbook-check.html&amp;quot;
+  info &amp;quot;Opening the test page: display, sound, keyboard.&amp;quot;
+  as_user open &amp;quot;$TMP&amp;#x2F;macbook-check.html&amp;quot;
+  ask &amp;quot;Display: no dead pixels, even backlight&amp;quot;
+  ask &amp;quot;Display: brightness control is smooth&amp;quot;
+  ask &amp;quot;Speakers: left and right work, no wheezing at high volume&amp;quot;
+  ask &amp;quot;Headphone jack: both sides work&amp;quot;
+  if [ &amp;quot;$LAPTOP&amp;quot; = 0 ]; then
+    info &amp;quot;Skip the keyboard, trackpad, and Touch ID if they are not sold with this Mac.&amp;quot;
+  fi
+  ask &amp;quot;Keyboard: every key works, including the top row and Fn&amp;quot;
+  ask &amp;quot;Trackpad: click, scroll, and zoom&amp;quot;
+  ask &amp;quot;Touch ID: a finger can be added in System Settings and works&amp;quot;
+
+  if system_profiler -json SPCameraDataType 2&amp;gt;&amp;#x2F;dev&amp;#x2F;null | grep -q &amp;#x27;&amp;quot;_name&amp;quot;&amp;#x27;; then
+    info &amp;quot;Opening Photo Booth: record a short video and play it.&amp;quot;
+    as_user open -a &amp;quot;Photo Booth&amp;quot;
+    ask &amp;quot;Camera and microphone: picture and sound are fine&amp;quot;
+  else
+    info &amp;quot;No camera is found.&amp;quot;
+  fi
+}
+
+check_payment() {
+  section &amp;quot;Payment&amp;quot;
+  ask &amp;quot;Charger or power cable is in the box&amp;quot;
+  ask &amp;quot;Receipt has the model and the serial number&amp;quot;
+  ask &amp;quot;Warranty card has the period and the shop stamp&amp;quot;
+}
+
+summary() {
+  section &amp;quot;Result&amp;quot;
+  info &amp;quot;Passed: $PASSED&amp;quot;
+  if [ -n &amp;quot;$WARNED&amp;quot; ]; then
+    printf &amp;#x27;%sLook at it by hand:%s\n%s&amp;#x27; &amp;quot;$YELLOW&amp;quot; &amp;quot;$RESET&amp;quot; &amp;quot;$WARNED&amp;quot;
+  fi
+  if [ -n &amp;quot;$SKIPPED&amp;quot; ]; then
+    printf &amp;#x27;Skipped in this mode:\n%s&amp;#x27; &amp;quot;$SKIPPED&amp;quot;
+  fi
+  if [ -n &amp;quot;$FAILED&amp;quot; ]; then
+    printf &amp;#x27;%sProblems:%s\n%s&amp;#x27; &amp;quot;$RED&amp;quot; &amp;quot;$RESET&amp;quot; &amp;quot;$FAILED&amp;quot;
+    printf &amp;#x27;\n%sDo not pay until every problem is explained.%s\n&amp;#x27; &amp;quot;$RED$BOLD&amp;quot; &amp;quot;$RESET&amp;quot;
+    return 1
+  fi
+  if [ -n &amp;quot;$WARNED$SKIPPED&amp;quot; ]; then
+    printf &amp;#x27;\n%sNo problems found, but some checks are still open.%s\n&amp;#x27; &amp;quot;$YELLOW$BOLD&amp;quot; &amp;quot;$RESET&amp;quot;
+  else
+    printf &amp;#x27;\n%sEverything is fine.%s\n&amp;#x27; &amp;quot;$GREEN$BOLD&amp;quot; &amp;quot;$RESET&amp;quot;
+  fi
+}
+
+# shellcheck disable=SC2329 # called by trap
+cleanup() { [ -z &amp;quot;$TMP&amp;quot; ] || rm -rf &amp;quot;$TMP&amp;quot;; }
+
+main() {
+  case &amp;quot;${1-}&amp;quot; in
+    &amp;quot;&amp;quot;) ;;
+    --auto) AUTO=1 ;;
+    *)
+      echo &amp;quot;Usage: macbook-check [--auto]&amp;quot; &amp;gt;&amp;amp;2
+      exit 2
+      ;;
+  esac
+  if [ &amp;quot;$(uname -s)&amp;quot; != Darwin ]; then
+    echo &amp;quot;This script works only on macOS.&amp;quot; &amp;gt;&amp;amp;2
+    exit 2
+  fi
+  if [ &amp;quot;$AUTO&amp;quot; = 0 ] &amp;amp;&amp;amp; ! { exec 3&amp;lt;&amp;#x2F;dev&amp;#x2F;tty; } 2&amp;gt;&amp;#x2F;dev&amp;#x2F;null; then
+    echo &amp;quot;No terminal for questions, running only the automatic checks.&amp;quot; &amp;gt;&amp;amp;2
+    AUTO=1
+  fi
+  trap cleanup EXIT
+  trap &amp;#x27;exit 130&amp;#x27; INT TERM
+
+  check_model
+  check_locks
+  check_battery
+  check_wireless
+  if [ &amp;quot;$AUTO&amp;quot; = 0 ]; then
+    check_box
+    check_hardware
+    check_ports
+    check_payment
+  fi
+  summary
+}
+
+# The last line: a partly downloaded script runs nothing. With &amp;quot;exit&amp;quot; here bash
+# does not read the file again if it was changed during the run.
+main &amp;quot;$@&amp;quot;; exit
+&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
+&lt;h3 id=&quot;macbook-serial&quot;&gt;macbook-serial&lt;&#x2F;h3&gt;
+&lt;pre data-lang=&quot;bash&quot; class=&quot;language-bash &quot;&gt;&lt;code class=&quot;language-bash&quot; data-lang=&quot;bash&quot;&gt;#!&amp;#x2F;bin&amp;#x2F;bash
+#
+# Show the serial numbers of a Mac and its parts, and check it for MDM.
+#
+#   curl -fsSL https:&amp;#x2F;&amp;#x2F;alimektor.github.io&amp;#x2F;macbook-serial | bash
+#
+# Compare with the serial number on the box or the case:
+#
+#   curl -fsSL https:&amp;#x2F;&amp;#x2F;alimektor.github.io&amp;#x2F;macbook-serial | bash -s -- SERIAL
+#
+# Without sudo (skips the question to Apple about the organization):
+#
+#   curl -fsSL https:&amp;#x2F;&amp;#x2F;alimektor.github.io&amp;#x2F;macbook-serial | bash -s -- --no-sudo
+#
+# Exit code: 0 - no problems, 1 - problems found, 2 - wrong usage.
+# It changes no settings, installs nothing, and does not send the serial
+# numbers anywhere. Do not publish its output: it contains serial numbers.
+
+set -u
+
+USE_SUDO=1
+EXPECTED=&amp;quot;&amp;quot;
+SERIAL=&amp;quot;&amp;quot;
+FAILS=0
+WARNS=0
+SKIPS=0
+
+if [ -t 1 ]; then
+  RED=$&amp;#x27;\033[31m&amp;#x27; GREEN=$&amp;#x27;\033[32m&amp;#x27; YELLOW=$&amp;#x27;\033[33m&amp;#x27; BOLD=$&amp;#x27;\033[1m&amp;#x27; RESET=$&amp;#x27;\033[0m&amp;#x27;
+else
+  RED=&amp;quot;&amp;quot; GREEN=&amp;quot;&amp;quot; YELLOW=&amp;quot;&amp;quot; BOLD=&amp;quot;&amp;quot; RESET=&amp;quot;&amp;quot;
+fi
+
+section() { printf &amp;#x27;\n%s== %s ==%s\n&amp;#x27; &amp;quot;$BOLD&amp;quot; &amp;quot;$1&amp;quot; &amp;quot;$RESET&amp;quot;; }
+info() { printf &amp;#x27;  %s\n&amp;#x27; &amp;quot;$1&amp;quot;; }
+row() { printf &amp;#x27;  %-16s %s\n&amp;#x27; &amp;quot;$1&amp;quot; &amp;quot;${2:-not reported}&amp;quot;; }
+pass() { printf &amp;#x27;  %s[ OK ]%s %s\n&amp;#x27; &amp;quot;$GREEN&amp;quot; &amp;quot;$RESET&amp;quot; &amp;quot;$1&amp;quot;; }
+warn() {
+  printf &amp;#x27;  %s[WARN]%s %s\n&amp;#x27; &amp;quot;$YELLOW&amp;quot; &amp;quot;$RESET&amp;quot; &amp;quot;$1&amp;quot;
+  WARNS=$((WARNS + 1))
+}
+fail() {
+  printf &amp;#x27;  %s[FAIL]%s %s\n&amp;#x27; &amp;quot;$RED&amp;quot; &amp;quot;$RESET&amp;quot; &amp;quot;$1&amp;quot;
+  FAILS=$((FAILS + 1))
+}
+
+# json_find &amp;lt;data type&amp;gt; &amp;lt;key&amp;gt;: the first value with this key.
+json_find() {
+  system_profiler -json &amp;quot;$1&amp;quot; 2&amp;gt;&amp;#x2F;dev&amp;#x2F;null |
+    sed -n -E &amp;quot;s&amp;#x2F;^.*\&amp;quot;$2\&amp;quot; : \&amp;quot;?([^\&amp;quot;,]*)\&amp;quot;?,?\$&amp;#x2F;\1&amp;#x2F;p&amp;quot; | head -n 1
+}
+
+# registry &amp;lt;document&amp;gt; &amp;lt;key&amp;gt;: a text value of the I&amp;#x2F;O Registry.
+registry() {
+  local value
+  value=$(printf &amp;#x27;%s\n&amp;#x27; &amp;quot;$1&amp;quot; | LC_ALL=C sed -n -E &amp;quot;s&amp;#x2F;^.*\&amp;quot;$2\&amp;quot; = (.*)\$&amp;#x2F;\1&amp;#x2F;p&amp;quot; | head -n 1)
+  case &amp;quot;$value&amp;quot; in
+    &amp;#x27;&amp;lt;&amp;quot;&amp;#x27;*) value=${value#&amp;lt;\&amp;quot;} value=${value%\&amp;quot;&amp;gt;} ;;
+    &amp;#x27;&amp;lt;&amp;#x27;*) value=$(printf &amp;#x27;%s&amp;#x27; &amp;quot;$value&amp;quot; | tr -d &amp;#x27;&amp;lt;&amp;gt;&amp;#x27; | xxd -r -p | tr -d &amp;#x27;\0&amp;#x27;) ;;
+    &amp;#x27;&amp;quot;&amp;#x27;*) value=${value#\&amp;quot;} value=${value%\&amp;quot;} ;;
+  esac
+  printf &amp;#x27;%s&amp;#x27; &amp;quot;$value&amp;quot;
+}
+
+check_serials() {
+  section &amp;quot;Serial numbers&amp;quot;
+  local platform tree board
+  platform=$(ioreg -rd1 -c IOPlatformExpertDevice 2&amp;gt;&amp;#x2F;dev&amp;#x2F;null)
+  tree=$(ioreg -l -w 0 2&amp;gt;&amp;#x2F;dev&amp;#x2F;null)
+  SERIAL=$(json_find SPHardwareDataType serial_number)
+  board=$(registry &amp;quot;$platform&amp;quot; IOPlatformSerialNumber)
+
+  row &amp;quot;Mac&amp;quot; &amp;quot;$SERIAL&amp;quot;
+  row &amp;quot;Logic board&amp;quot; &amp;quot;$(registry &amp;quot;$platform&amp;quot; mlb-serial-number)&amp;quot;
+  row &amp;quot;SSD&amp;quot; &amp;quot;$(json_find SPNVMeDataType device_serial)&amp;quot;
+  row &amp;quot;Battery&amp;quot; &amp;quot;$(json_find SPPowerDataType sppower_battery_serial_number)&amp;quot;
+  row &amp;quot;Display panel&amp;quot; &amp;quot;$(registry &amp;quot;$tree&amp;quot; raw-panel-serial-number)&amp;quot;
+  row &amp;quot;Camera&amp;quot; &amp;quot;$(registry &amp;quot;$tree&amp;quot; FrontCameraModuleSerialNumString)&amp;quot;
+  row &amp;quot;Charger&amp;quot; &amp;quot;$(json_find SPPowerDataType sppower_ac_charger_serial_number)&amp;quot;
+  row &amp;quot;Model&amp;quot; &amp;quot;$(sysctl -n hw.model) $(json_find SPHardwareDataType model_number)&amp;quot;
+  # The file appears when Setup Assistant is finished.
+  row &amp;quot;First setup&amp;quot; &amp;quot;$(stat -f %Sm -t %Y-%m-%d &amp;#x2F;var&amp;#x2F;db&amp;#x2F;.AppleSetupDone 2&amp;gt;&amp;#x2F;dev&amp;#x2F;null)&amp;quot;
+  printf &amp;#x27;\n&amp;#x27;
+
+  if [ -z &amp;quot;$SERIAL&amp;quot; ] || [ -z &amp;quot;$board&amp;quot; ]; then
+    fail &amp;quot;The Mac has no serial number: the logic board was probably replaced or repaired&amp;quot;
+  elif [ &amp;quot;$SERIAL&amp;quot; = &amp;quot;$board&amp;quot; ]; then
+    pass &amp;quot;System Information and the logic board report the same serial number&amp;quot;
+  else
+    fail &amp;quot;The logic board reports another serial number: $board&amp;quot;
+  fi
+  if [ -z &amp;quot;$EXPECTED&amp;quot; ]; then
+    info &amp;quot;Compare the serial number with the box, the case, and the receipt.&amp;quot;
+  elif [ &amp;quot;$EXPECTED&amp;quot; = &amp;quot;$SERIAL&amp;quot; ]; then
+    pass &amp;quot;The serial number matches $EXPECTED&amp;quot;
+  else
+    fail &amp;quot;The serial number is $SERIAL, expected $EXPECTED&amp;quot;
+  fi
+  info &amp;quot;Warranty and model: https:&amp;#x2F;&amp;#x2F;checkcoverage.apple.com&amp;quot;
+}
+
+check_activation_lock() {
+  section &amp;quot;Activation Lock&amp;quot;
+  case &amp;quot;$(json_find SPHardwareDataType activation_lock_status)&amp;quot; in
+    activation_lock_disabled) pass &amp;quot;Activation Lock is off&amp;quot; ;;
+    activation_lock_enabled) warn &amp;quot;Activation Lock is ON: fine only if it is your own Apple Account&amp;quot; ;;
+    *) warn &amp;quot;This Mac does not report Activation Lock, check System Information&amp;quot; ;;
+  esac
+}
+
+check_mdm() {
+  section &amp;quot;MDM&amp;quot;
+  local out path agents
+  out=$(profiles status -type enrollment 2&amp;gt;&amp;amp;1)
+  if printf &amp;#x27;%s&amp;#x27; &amp;quot;$out&amp;quot; | grep -q &amp;#x27;: Yes&amp;#x27;; then
+    fail &amp;quot;The Mac is managed by an organization&amp;quot;
+    printf &amp;#x27;%s\n&amp;#x27; &amp;quot;$out&amp;quot;
+  elif printf &amp;#x27;%s&amp;#x27; &amp;quot;$out&amp;quot; | grep -q &amp;#x27;MDM enrollment: No&amp;#x27;; then
+    pass &amp;quot;The Mac is not enrolled in MDM now&amp;quot;
+  else
+    warn &amp;quot;Could not read the MDM status&amp;quot;
+  fi
+
+  # Apple&amp;#x27;s own Screen Time installs a com.apple.ManagedSettings profile.
+  out=$(profiles list 2&amp;gt;&amp;#x2F;dev&amp;#x2F;null | grep &amp;#x27;profileIdentifier&amp;#x27; | grep -v &amp;#x27;com.apple.ManagedSettings&amp;#x27;)
+  if [ -n &amp;quot;$out&amp;quot; ]; then
+    warn &amp;quot;Configuration profiles are installed for this user:&amp;quot;
+    printf &amp;#x27;%s\n&amp;#x27; &amp;quot;$out&amp;quot;
+  else
+    pass &amp;quot;No configuration profiles for this user&amp;quot;
+  fi
+
+  agents=&amp;quot;&amp;quot;
+  for path in &amp;#x2F;usr&amp;#x2F;local&amp;#x2F;bin&amp;#x2F;jamf &amp;#x2F;usr&amp;#x2F;local&amp;#x2F;jamf &amp;quot;&amp;#x2F;Library&amp;#x2F;Application Support&amp;#x2F;JAMF&amp;quot; \
+    &amp;#x2F;Library&amp;#x2F;Kandji &amp;#x2F;Library&amp;#x2F;Intune &amp;quot;&amp;#x2F;Library&amp;#x2F;Application Support&amp;#x2F;Mosyle&amp;quot; \
+    &amp;quot;&amp;#x2F;Library&amp;#x2F;Addigy&amp;quot; &amp;quot;&amp;#x2F;Library&amp;#x2F;Application Support&amp;#x2F;AirWatch&amp;quot;; do
+    if [ -e &amp;quot;$path&amp;quot; ]; then agents=&amp;quot;$agents $path;&amp;quot;; fi
+  done
+  if [ -n &amp;quot;$agents&amp;quot; ]; then
+    fail &amp;quot;Files of a management agent are found:$agents&amp;quot;
+  else
+    pass &amp;quot;No files of the common management agents&amp;quot;
+  fi
+
+  # A known trick to hide Remote Management: block Apple&amp;#x27;s servers.
+  out=$(grep -vE &amp;#x27;^[[:space:]]*#&amp;#x27; &amp;#x2F;etc&amp;#x2F;hosts 2&amp;gt;&amp;#x2F;dev&amp;#x2F;null | grep -iE &amp;#x27;apple\.com&amp;#x27;)
+  if [ -n &amp;quot;$out&amp;quot; ]; then
+    fail &amp;quot;Apple servers are redirected in &amp;#x2F;etc&amp;#x2F;hosts, this can hide MDM:&amp;quot;
+    printf &amp;#x27;%s\n&amp;#x27; &amp;quot;$out&amp;quot;
+  else
+    pass &amp;quot;Apple servers are not blocked in &amp;#x2F;etc&amp;#x2F;hosts&amp;quot;
+  fi
+
+  # Only Apple&amp;#x27;s servers know if the Mac is assigned but not enrolled yet.
+  if [ &amp;quot;$USE_SUDO&amp;quot; = 0 ]; then
+    printf &amp;#x27;  [SKIP] %s\n&amp;#x27; &amp;quot;Is the Mac assigned to an organization: run without --no-sudo&amp;quot;
+    SKIPS=$((SKIPS + 1))
+    return
+  fi
+  info &amp;quot;Asking Apple if the Mac is assigned to an organization.&amp;quot;
+  info &amp;quot;It needs the password of this Mac&amp;#x27;s user (Ctrl+D to skip).&amp;quot;
+  out=$(sudo profiles show -type enrollment 2&amp;gt;&amp;amp;1 &amp;lt;&amp;#x2F;dev&amp;#x2F;null)
+  if printf &amp;#x27;%s&amp;#x27; &amp;quot;$out&amp;quot; | grep -qE &amp;#x27;ConfigurationURL|OrganizationName&amp;#x27;; then
+    fail &amp;quot;The Mac is assigned to an organization (Remote Management)&amp;quot;
+    printf &amp;#x27;%s\n&amp;#x27; &amp;quot;$out&amp;quot; | grep -E &amp;#x27;OrganizationName|ConfigurationURL&amp;#x27;
+  elif printf &amp;#x27;%s&amp;#x27; &amp;quot;$out&amp;quot; | grep -qiE &amp;#x27;\(null\)|not DEP enabled|\{[[:space:]]*\}&amp;#x27;; then
+    pass &amp;quot;The Mac is not assigned to an organization&amp;quot;
+  else
+    warn &amp;quot;Organization check has no clear answer: $(printf &amp;#x27;%s&amp;#x27; &amp;quot;$out&amp;quot; | tail -n 1)&amp;quot;
+  fi
+}
+
+usage() {
+  echo &amp;quot;Usage: macbook-serial [--no-sudo] [SERIAL]&amp;quot; &amp;gt;&amp;amp;2
+  exit 2
+}
+
+main() {
+  while [ &amp;quot;$#&amp;quot; -gt 0 ]; do
+    case &amp;quot;$1&amp;quot; in
+      --no-sudo) USE_SUDO=0 ;;
+      &amp;quot;&amp;quot; | *[!A-Za-z0-9]*) usage ;;
+      *) EXPECTED=$(printf &amp;#x27;%s&amp;#x27; &amp;quot;$1&amp;quot; | tr &amp;#x27;[:lower:]&amp;#x27; &amp;#x27;[:upper:]&amp;#x27;) ;;
+    esac
+    shift
+  done
+  if [ &amp;quot;$(uname -s)&amp;quot; != Darwin ]; then
+    echo &amp;quot;This script works only on macOS.&amp;quot; &amp;gt;&amp;amp;2
+    exit 2
+  fi
+
+  check_serials
+  check_activation_lock
+  check_mdm
+
+  section &amp;quot;Result&amp;quot;
+  if [ &amp;quot;$FAILS&amp;quot; -gt 0 ]; then
+    printf &amp;#x27;%sProblems: %s. Do not pay until every problem is explained.%s\n&amp;#x27; &amp;quot;$RED$BOLD&amp;quot; &amp;quot;$FAILS&amp;quot; &amp;quot;$RESET&amp;quot;
+    exit 1
+  elif [ &amp;quot;$WARNS&amp;quot; -gt 0 ]; then
+    printf &amp;#x27;%sNo problems found, but look at the warnings: %s.%s\n&amp;#x27; &amp;quot;$YELLOW$BOLD&amp;quot; &amp;quot;$WARNS&amp;quot; &amp;quot;$RESET&amp;quot;
+  elif [ &amp;quot;$SKIPS&amp;quot; -gt 0 ]; then
+    printf &amp;#x27;%sNo problems found, but one check was skipped.%s\n&amp;#x27; &amp;quot;$YELLOW$BOLD&amp;quot; &amp;quot;$RESET&amp;quot;
+  else
+    printf &amp;#x27;%sEverything is fine.%s\n&amp;#x27; &amp;quot;$GREEN$BOLD&amp;quot; &amp;quot;$RESET&amp;quot;
+  fi
+}
+
+# The last line: a partly downloaded script runs nothing. With &amp;quot;exit&amp;quot; here bash
+# does not read the file again if it was changed during the run.
+main &amp;quot;$@&amp;quot;; exit
+&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
+</description>
+      </item>
+    </channel>
+</rss>
